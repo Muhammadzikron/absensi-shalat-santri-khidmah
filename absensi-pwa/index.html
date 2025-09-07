@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aplikasi Absensi Shalat 5 Waktu – 23 Santri</title>
+  <meta name="theme-color" content="#22c55e" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --card: #111827;      /* gray-900 */
+      --muted: #1f2937;     /* gray-800 */
+      --text: #e5e7eb;      /* gray-200 */
+      --sub: #9ca3af;       /* gray-400 */
+      --brand: #22c55e;     /* green-500 */
+      --brand-2: #16a34a;   /* green-600 */
+      --accent: #38bdf8;    /* sky-400 */
+      --danger: #ef4444;    /* red-500 */
+      --warn: #f59e0b;      /* amber-500 */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+      color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      display: flex; align-items: stretch; justify-content: center; padding: 20px;
+    }
+    .container { width: 100%; max-width: 1100px; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    header.card { display: grid; gap: 12px; }
+    header .topline { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    h1 { font-size: clamp(18px, 2.5vw, 26px); margin: 0; letter-spacing: .3px; font-weight: 700; }
+    .sub { color: var(--sub); font-size: 13px; }
+
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .controls .group { display: flex; gap: 8px; align-items: center; background: var(--muted); padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.06); }
+    label { font-size: 13px; color: var(--sub); }
+    input[type="date"], input[type="text"], select {
+      background: #0b1220; color: var(--text); border: 1px solid rgba(255,255,255,.1);
+      padding: 8px 10px; border-radius: 10px; outline: none; min-height: 36px;
+    }
+
+    .btn { cursor: pointer; border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; letter-spacing: .2px; }
+    .btn-primary { background: var(--brand); color: #08130a; }
+    .btn-primary:hover { background: var(--brand-2); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warn); color: #111; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.2); }
+
+    .table-wrap { margin-top: 16px; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.06); }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    thead th { position: sticky; top: 0; background: #0d1425; border-bottom: 1px solid rgba(255,255,255,.08); }
+    th, td { padding: 10px 12px; text-align: center; }
+    tbody tr:nth-child(odd) { background: rgba(255,255,255,0.03); }
+    tbody tr:hover { background: rgba(56,189,248,0.08); }
+    th:first-child, td:first-child { text-align: left; }
+
+    .name-input { width: 100%; background: #0b1220; color: var(--text); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 6px 8px; min-width: 140px; }
+    .checkbox { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+    .summary { display: grid; gap: 12px; margin-top: 16px; }
+    .recap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .pill { background: linear-gradient(180deg, rgba(56,189,248,.15), rgba(56,189,248,.1)); border: 1px solid rgba(56,189,248,.35); padding: 12px; border-radius: 14px; text-align: center; }
+    .pill .big { font-size: 22px; font-weight: 800; }
+    .small { font-size: 12px; color: var(--sub); }
+    .footer-note { color: var(--sub); font-size: 12px; margin-top: 8px; }
+
+    @media (max-width: 640px) {
+      th, td { padding: 8px; }
+      .name-input { min-width: 120px; }
+      .pill .big { font-size: 18px; }
+    }
+
+    .install-tip { color: var(--sub); font-size: 12px; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="topline">
+        <div>
+          <h1>Absensi Shalat 5 Waktu – 23 Santri</h1>
+          <div class="sub">Tandai kehadiran untuk Subuh, Dzuhur, Ashar, Maghrib, Isya. Data tersimpan otomatis di perangkat (localStorage) per tanggal.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+          <button class="btn btn-outline" id="installBtn" title="Pasang ke layar utama">Pasang Aplikasi</button><span class="install-tip" id="installHint" style="display:none">Jika tombol tidak muncul: Chrome → ⋮ → Add to Home screen</span>
+          <button class="btn btn-outline" id="exportBtn" title="Ekspor data tanggal ini ke Excel (CSV)">Ekspor CSV</button>
+          <button class="btn btn-primary" id="saveBtn" title="Simpan perubahan (opsional, auto-save aktif)">Simpan</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="group">
+          <label for="date">Tanggal:</label>
+          <input type="date" id="date" />
+        </div>
+        <div class="group">
+          <button class="btn btn-warning" id="resetBtn" title="Kosongkan absensi tanggal ini">Reset Hari Ini</button>
+          <button class="btn btn-danger" id="clearAllBtn" title="Hapus semua data absensi (semua tanggal)">Hapus Semua Data</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" style="margin-top:14px">
+      <div class="table-wrap">
+        <table id="absenTable" aria-describedby="Absensi 5 Waktu">
+          <thead>
+            <tr>
+              <th style="min-width:200px">Nama Santri</th>
+              <th>Subuh</th>
+              <th>Dzuhur</th>
+              <th>Ashar</th>
+              <th>Maghrib</th>
+              <th>Isya</th>
+              <th>Total Hadir</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="summary">
+        <div class="recap-grid" id="recapGrid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Hadir</th>
+                <th>Persentase</th>
+              </tr>
+            </thead>
+            <tbody id="recapTableBody"></tbody>
+          </table>
+        </div>
+        <div class="footer-note">Tip: Nama santri bisa diedit langsung pada kolom nama. Perubahan nama berlaku untuk semua tanggal.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==== PWA install prompt ====
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    const installHint = document.getElementById('installHint');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+      installHint.style.display = 'none';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) { installHint.style.display = 'inline'; return; }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome !== 'accepted') installHint.style.display = 'inline';
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+
+    // ==== Konfigurasi dasar ====
+    const PRAYERS = ["Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"];
+    const TOTAL_SANTRI = 23;
+    const LS_KEY_NAMES = "absensi:names";
+    const LS_KEY_DATE = (date) => `absensi:data:${date}`;
+
+    function defaultNames() {
+      const arr = [];
+      for (let i = 1; i <= TOTAL_SANTRI; i++) arr.push(`Santri ${String(i).padStart(2,'0')}`);
+      return arr;
+    }
+
+    // ==== Elemen DOM ====
+    const dateInput = document.getElementById('date');
+    const tbody = document.getElementById('tbody');
+    const recapGrid = document.getElementById('recapGrid');
+    const recapTableBody = document.getElementById('recapTableBody');
+    const resetBtn = document.getElementById('resetBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    // ==== Util ====
+    const todayStr = () => {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${dd}`;
+    };
+
+    function loadNames() {
+      const raw = localStorage.getItem(LS_KEY_NAMES);
+      return raw ? JSON.parse(raw) : defaultNames();
+    }
+    function saveNames(names) {
+      localStorage.setItem(LS_KEY_NAMES, JSON.stringify(names));
+    }
+
+    function emptyDayData() {
+      const attendance = Array.from({ length: TOTAL_SANTRI }, () => {
+        const obj = {}; PRAYERS.forEach(p => obj[p] = false); return obj;
+      });
+      return { attendance };
+    }
+
+    function loadDay(dateStr) {
+      const raw = localStorage.getItem(LS_KEY_DATE(dateStr));
+      if (!raw) return emptyDayData();
+      try {
+        const data = JSON.parse(raw);
+        if (!data.attendance || !Array.isArray(data.attendance)) return emptyDayData();
+        if (data.attendance.length !== TOTAL_SANTRI) return emptyDayData();
+        data.attendance.forEach(obj => { PRAYERS.forEach(p => { if (typeof obj[p] !== 'boolean') obj[p] = false; }); });
+        return data;
+      } catch (e) { return emptyDayData(); }
+    }
+    function saveDay(dateStr, data) {
+      localStorage.setItem(LS_KEY_DATE(dateStr), JSON.stringify(data));
+    }
+
+    // ==== Render Tabel ====
+    function renderTable(names, dayData) {
+      tbody.innerHTML = '';
+      names.forEach((name, idx) => {
+        const tr = document.createElement('tr');
+
+        const tdName = document.createElement('td');
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'name-input';
+        nameInput.value = name;
+        nameInput.setAttribute('data-index', idx);
+        nameInput.addEventListener('change', onNameChange);
+        tdName.appendChild(nameInput);
+        tr.appendChild(tdName);
+
+        PRAYERS.forEach(p => {
+          const td = document.createElement('td');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'checkbox';
+          cb.checked = !!dayData.attendance[idx][p];
+          cb.setAttribute('data-idx', idx);
+          cb.setAttribute('data-prayer', p);
+          cb.addEventListener('change', onAttendanceChange);
+          td.appendChild(cb);
+          tr.appendChild(td);
+        });
+
+        const tdTotal = document.createElement('td');
+        tdTotal.id = `total-${idx}`;
+        tdTotal.textContent = countPresent(dayData.attendance[idx]);
+        tr.appendChild(tdTotal);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function countPresent(obj) {
+      return PRAYERS.reduce((acc, p) => acc + (obj[p] ? 1 : 0), 0);
+    }
+
+    function computeRecap(dayData) {
+      const recap = {}; PRAYERS.forEach(p => recap[p] = 0);
+      dayData.attendance.forEach(row => { PRAYERS.forEach(p => { if (row[p]) recap[p]++; }); });
+      return recap;
+    }
+
+    function renderRecap(dayData) {
+      const recap = computeRecap(dayData);
+      recapGrid.innerHTML = ''; recapTableBody.innerHTML = '';
+      PRAYERS.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'pill';
+        div.innerHTML = `<div class="small">${p}</div><div class="big">${recap[p]} / ${TOTAL_SANTRI}</div>`;
+        recapGrid.appendChild(div);
+
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td'); td1.textContent = p;
+        const td2 = document.createElement('td'); td2.textContent = `${recap[p]} dari ${TOTAL_SANTRI}`;
+        const td3 = document.createElement('td'); const pct = Math.round((recap[p] / TOTAL_SANTRI) * 100);
+        td3.textContent = pct + '%';
+        tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+        recapTableBody.appendChild(tr);
+      });
+    }
+
+    // ==== Event Handlers ====
+    function onNameChange(e) {
+      const idx = Number(e.target.getAttribute('data-index'));
+      const names = loadNames();
+      names[idx] = e.target.value || `Santri ${String(idx+1).padStart(2,'0')}`;
+      saveNames(names);
+    }
+
+    function onAttendanceChange(e) {
+      const dateStr = dateInput.value;
+      const idx = Number(e.target.getAttribute('data-idx'));
+      const prayer = e.target.getAttribute('data-prayer');
+      const dayData = loadDay(dateStr);
+      dayData.attendance[idx][prayer] = e.target.checked;
+      saveDay(dateStr, dayData);
+      document.getElementById(`total-${idx}`).textContent = countPresent(dayData.attendance[idx]);
+      renderRecap(dayData);
+    }
+
+    function onResetDay() {
+      if (!confirm('Kosongkan absensi untuk tanggal ini?')) return;
+      const dateStr = dateInput.value;
+      const data = emptyDayData();
+      saveDay(dateStr, data);
+      renderAll();
+    }
+
+    function onClearAll() {
+      if (!confirm('Hapus SEMUA data absensi (semua tanggal) dan nama santri?')) return;
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('absensi:data:') || k === "absensi:names") localStorage.removeItem(k);
+      });
+      renderAll();
+    }
+
+    function onManualSave() { alert('Perubahan sudah disimpan (auto-save aktif).'); }
+
+    // ==== Export CSV ====
+    function toCSVValue(v){
+      const s = String(v ?? '');
+      if (s.includes(',') || s.includes('\n') || s.includes('"')) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    function exportCSV(){
+      const dateStr = dateInput.value || 'tanpa-tanggal';
+      const names = loadNames();
+      const data = loadDay(dateStr);
+      const recap = computeRecap(data);
+
+      const rows = [];
+      rows.push(['Absensi Shalat 5 Waktu – 23 Santri']);
+      rows.push([`Tanggal: ${dateStr}`]); rows.push([]);
+      rows.push(['Nama Santri', ...PRAYERS, 'Total Hadir']);
+      data.attendance.forEach((row, idx) => {
+        const hadir = PRAYERS.map(p => row[p] ? 1 : 0);
+        rows.push([names[idx], ...hadir, countPresent(row)]);
+      });
+      rows.push([]); rows.push(['Rekap Per Waktu']); rows.push(['Waktu', 'Hadir', 'Persentase']);
+      PRAYERS.forEach(p => { const count = recap[p]; const pct = Math.round((count / 23) * 100) + '%'; rows.push([p, count, pct]); });
+      const csv = '\ufeff' + rows.map(r => r.map(toCSVValue).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Absensi_${dateStr}.csv`; document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function onDateChange() { renderAll(); }
+    function renderAll() { const names = loadNames(); const data = loadDay(dateInput.value); renderTable(names, data); renderRecap(data); }
+
+    function init() {
+      dateInput.value = todayStr();
+      dateInput.addEventListener('change', onDateChange);
+      resetBtn.addEventListener('click', onResetDay);
+      clearAllBtn.addEventListener('click', onClearAll);
+      saveBtn.addEventListener('click', onManualSave);
+      exportBtn.addEventListener('click', exportCSV);
+      renderAll();
+    }
+    init();
+  </script>
+</body>
+</html>
